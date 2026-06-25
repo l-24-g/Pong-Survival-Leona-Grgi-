@@ -1,0 +1,102 @@
+class Ball {
+    field int x, y;
+    field int dx, dy;
+    field int size;
+    field int bounceVariant; 
+
+    constructor Ball new(int startX, int startY) {
+        let x = startX;
+        let y = startY;
+        let dx = 2;
+        let dy = 2;
+        let size = 12;
+        let bounceVariant = 0;
+        do draw();
+        return this;
+    }
+
+    method void draw() {
+        if (((x + size) < 512) & ((y + size) < 256) & (x > -1) & (y > -1)) {
+            do Screen.setColor(true);
+            do Screen.drawRectangle(x, y, x + size, y + size);
+        }
+        return;
+    }
+
+    method void erase() {
+        if (((x + size) < 512) & ((y + size) < 256) & (x > -1) & (y > -1)) {
+            do Screen.setColor(false);
+            do Screen.drawRectangle(x, y, x + size, y + size);
+        }
+        return;
+    }
+
+    method void move(int level) {
+        do erase();
+        let x = x + dx;
+        let y = y + dy;
+
+        if (y < 12) {
+            let y = 12;
+            let dy = -dy;
+        }
+
+        if (x < 2) {
+            let x = 2;
+            let dx = -dx;
+        }
+        if ((x + size) > 509) {
+            let x = 509 - size;
+            let dx = -dx;
+        }
+
+        do draw();
+        return;
+    }
+
+
+    method void bounceFromPaddle(int zone) {
+        let dy = -dy;
+
+        if (zone = 0) {
+            if (dx > 0) { let dx = -dx; }
+            if (bounceVariant = 1) {
+                let dx = dx - 1;
+                if (dx = 0) { let dx = -1; }
+            }
+        }
+        if (zone = 2) {
+            if (dx < 0) { let dx = -dx; }
+            if (bounceVariant = 2) {
+                let dx = dx + 1;
+                if (dx > 4) { let dx = 4; }
+            }
+        }
+
+
+        let bounceVariant = bounceVariant + 1;
+        if (bounceVariant > 2) { let bounceVariant = 0; }
+
+        return;
+    }
+
+    method void bounceY() {
+        let dy = -dy;
+        return;
+    }
+
+    method void bounceX() {
+        let dx = -dx;
+        return;
+    }
+
+    method int getX() { return x; }
+    method int getY() { return y; }
+    method int getSize() { return size; }
+    method int getDx() { return dx; }
+
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+}

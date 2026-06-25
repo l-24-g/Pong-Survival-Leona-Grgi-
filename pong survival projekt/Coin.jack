@@ -1,0 +1,87 @@
+class Coin {
+    field int x, y;
+    field boolean active;
+    field int timer;       
+    field int timerLimit;  
+    field int seed;        
+
+
+    constructor Coin new() {
+        let x = 200;
+        let y = 100;
+        let active = true;
+        let timer = 0;
+        let timerLimit = 300;
+        let seed = 137;
+        do draw();
+        return this;
+    }
+
+    method void draw() {
+        if (~active) { return; }
+        do Screen.setColor(true);
+        do Screen.drawRectangle(x, y, x + 8, y + 8);
+        return;
+    }
+
+    method void erase() {
+        do Screen.setColor(false);
+        do Screen.drawRectangle(x, y, x + 8, y + 8);
+        return;
+    }
+
+
+    method void computeNewPos() {
+        let seed = seed + 79;
+        if (seed > 10000) { let seed = seed - 9973; }
+
+        let x = seed - ((seed / 420) * 420); 
+        let x = x + 30;                       
+
+        let seed = seed + 113;
+        if (seed > 10000) { let seed = seed - 9973; }
+
+        let y = seed - ((seed / 150) * 150); 
+        let y = y + 20;                        
+
+        return;
+    }
+
+    method boolean tick() {
+        if (~active) { return false; }
+        let timer = timer + 1;
+        if (timer > timerLimit) {
+            do erase();
+            let active = false;
+            return true; 
+        }
+        return false;
+    }
+
+
+    method void respawn() {
+        do erase();
+        do computeNewPos();
+        let active = true;
+        let timer = 0;
+        do draw();
+        return;
+    }
+
+    method boolean hit(int bx, int by) {
+        if (~active) { return false; }
+        if ((bx < (x + 8)) & ((bx + 12) > x)) {  
+            if ((by < (y + 8)) & ((by + 12) > y)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    method boolean isActive() { return active; }
+
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+}

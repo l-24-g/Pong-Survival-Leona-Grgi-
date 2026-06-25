@@ -1,0 +1,139 @@
+class PongGame {
+    field Paddle paddle;
+    field Ball ball;
+    field Coin coin;
+    field int score, highscore, coinCount;
+    field int level;
+    field boolean gameOver;
+    field int coinRespawnTimer; 
+
+    constructor PongGame new() {
+        do Screen.clearScreen();
+        let score = 0;
+        let highscore = 0;
+        let coinCount = 0;
+        let level = 1;
+        let gameOver = false;
+        let coinRespawnTimer = 0;
+        let paddle = Paddle.new(230, 225);
+        let ball = Ball.new(253, 30);
+        let coin = Coin.new();
+        return this;
+    }
+
+    method int getPaddleZone(int bx) {
+        var int third;
+        let third = paddle.getWidth() / 3;
+        if (bx < (paddle.getLeft() + third)) { return 0; }
+        if (bx < (paddle.getLeft() + (third * 2))) { return 1; }
+        return 2;
+    }
+
+    method void run() {
+        var char key;
+        var int bx, by;
+        var int left, right;
+        var int paddleY;
+        var int zone;
+        var boolean coinExpired;
+        var String s;
+
+        while (~gameOver) {
+            let key = Keyboard.keyPressed();
+            if ((key = 130) | (key = 65)) { do paddle.moveLeft(); }
+            if ((key = 132) | (key = 68)) { do paddle.moveRight(); }
+
+            do ball.move(level);
+            let bx = ball.getX();
+            let by = ball.getY();
+            let left  = paddle.getLeft();
+            let right = paddle.getRight();
+            let paddleY = paddle.getY(); // = 225
+
+            if ((by < (paddleY + 10)) & ((by + 12) > paddleY)) {
+                if (((bx + 12) > left) & (bx < right)) {
+                    if (ball.getDx() > -999) { 
+                        let zone = getPaddleZone(bx);
+                        do ball.bounceFromPaddle(zone);
+                        let score = score + 1;
+                        if (score > highscore) { let highscore = score; }
+                    }
+                }
+            }
+
+            if (coin.isActive()) {
+                let coinExpired = coin.tick();
+                if (coinExpired) {
+                    let coinRespawnTimer = 100; 
+                }
+                if (coin.hit(bx, by)) {
+                    let score = score + 3;
+                    let coinCount = coinCount + 1;
+                    if (score > highscore) { let highscore = score; }
+                    do coin.respawn();
+                }
+            } else {
+                if (coinRespawnTimer > 0) {
+                    let coinRespawnTimer = coinRespawnTimer - 1;
+                } else {
+                    do coin.respawn();
+                }
+            }
+
+
+            if ((score > 4) & (level = 1)) {
+                let level = 2;
+                do paddle.setWidth(60);
+            }
+            if ((score > 9) & (level = 2)) {
+                let level = 3;
+                do paddle.setWidth(45);
+            }
+
+
+
+            if (by > 245) {
+                let gameOver = true;
+            }
+
+
+            do Output.moveCursor(0, 0);
+            let s = "L:"; do Output.printString(s); do s.dispose();
+            do Output.printInt(level);
+            let s = " S:"; do Output.printString(s); do s.dispose();
+            do Output.printInt(score);
+            let s = " C:"; do Output.printString(s); do s.dispose();
+            do Output.printInt(coinCount);
+            let s = " H:"; do Output.printString(s); do s.dispose();
+            do Output.printInt(highscore);
+
+            do Sys.wait(10);
+        }
+
+
+
+
+        do Screen.clearScreen();
+        do Output.moveCursor(10, 20);
+        let s = "GAME OVER"; do Output.printString(s); do s.dispose();
+        do Output.moveCursor(12, 16);
+        let s = "SCORE: "; do Output.printString(s); do s.dispose();
+        do Output.printInt(score);
+        do Output.moveCursor(13, 16);
+        let s = "HIGHSCORE: "; do Output.printString(s); do s.dispose();
+        do Output.printInt(highscore);
+        do Output.moveCursor(14, 16);
+        let s = "COINS: "; do Output.printString(s); do s.dispose();
+        do Output.printInt(coinCount);
+
+        return;
+    }
+
+    method void dispose() {
+        do paddle.dispose();
+        do ball.dispose();
+        do coin.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+}
